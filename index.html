@@ -1,75 +1,26 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1020">
-  <title>边缘代理 Worker｜代码演示</title>
+  <meta name="theme-color" content="#101322">
+  <title>收银台原型 | As0723</title>
   <style>
-    :root{color-scheme:dark;--bg:#0b1020;--panel:#111a2e;--panel2:#0e1729;--line:#24314a;--text:#e8eefb;--muted:#9aabc5;--blue:#8bb5ff;--green:#70e1b0;--purple:#c2a5ff}
-    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#1d3462 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
-    a{color:var(--blue);text-decoration:none}.wrap{max-width:1180px;margin:auto;padding:0 24px}.top{height:70px;border-bottom:1px solid #ffffff12;display:flex;align-items:center}.brand{font-weight:750;letter-spacing:.02em}.brand b{color:var(--green)}.top .tag{margin-left:auto;color:var(--muted);font-size:13px}
-    .hero{padding:68px 0 42px}.eyebrow{color:var(--green);font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:700}.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.12;letter-spacing:-.04em;margin:15px 0}.hero p{max-width:680px;color:var(--muted);font-size:17px;margin:0}.pills{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}.pill{border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12px;color:#c5d2e8;background:#ffffff06}
-    .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin:20px 0 60px}.card{background:linear-gradient(145deg,#141f35,#0f1729);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 18px 55px #0002}.cardhead{padding:17px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}.dot{width:9px;height:9px;border-radius:50%;background:#ff7373;box-shadow:15px 0 #f6c76b,30px 0 #6cdda5;margin-right:28px}.cardhead strong{font-size:14px}.cardhead span:last-child{margin-left:auto;color:var(--muted);font-size:12px}.tabs{display:flex;gap:4px;padding:12px 16px 0;border-bottom:1px solid var(--line)}.tab{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;padding:8px 11px;cursor:pointer;border-bottom:2px solid transparent}.tab.active{color:var(--text);border-color:var(--green)}
-    .codewrap{position:relative;background:#0a1020;min-height:420px;overflow:auto}.code{margin:0;padding:20px 18px 22px;white-space:pre;tab-size:2;font:13px/1.8 ui-monospace,SFMono-Regular,Consolas,monospace;color:#d4def0}.ln{color:#53627b;display:inline-block;width:30px;text-align:right;margin-right:16px;user-select:none}.kw{color:#c2a5ff}.str{color:#a7e6be}.cm{color:#74839d}.fn{color:#8bb5ff}.copy{position:absolute;top:12px;right:13px;border:1px solid #34425c;background:#17233a;color:#dce7fa;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:12px}.copy:hover{background:#223451}
-    .panelbody{padding:20px}.section-title{font-size:13px;color:#c5d2e8;margin:0 0 12px}.steps{display:grid;gap:10px}.step{display:flex;gap:12px;padding:12px;border:1px solid #26334b;border-radius:11px;background:#ffffff03}.num{flex:none;width:25px;height:25px;border-radius:8px;display:grid;place-items:center;background:#1a2b47;color:var(--blue);font-size:12px;font-weight:700}.step b{font-size:13px}.step p{margin:3px 0 0;color:var(--muted);font-size:12px}.note{margin-top:14px;border:1px solid #7d6133;background:#3a2b151f;color:#e8d4a9;padding:12px;border-radius:10px;font-size:12px}.note strong{color:#f6cb75}
-    .lower{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:58px}.lower .cardhead{padding:15px 18px}.form{display:flex;gap:9px;padding:17px}.form select,.form input{background:#0b1323;color:var(--text);border:1px solid #2a3851;border-radius:8px;padding:10px;font:inherit;min-width:0}.form input{flex:1}.run{border:0;background:#75e0b0;color:#092119;border-radius:8px;padding:9px 14px;font-weight:750;cursor:pointer}.output{margin:0 17px 17px;background:#080e1a;border:1px solid #202c41;border-radius:10px;padding:13px;min-height:108px;white-space:pre-wrap;overflow-wrap:anywhere;color:#b8c8df;font:12px/1.7 ui-monospace,monospace}.small{color:var(--muted);font-size:12px;padding:0 18px 14px}.feature-list{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:13px}.feature{font-size:13px;color:var(--muted)}.feature b{display:block;color:var(--text);margin-bottom:3px}.feature i{font-style:normal;color:var(--green);margin-right:5px}footer{border-top:1px solid #ffffff12;color:var(--muted);padding:22px 0 30px;font-size:12px}
-    @media(max-width:850px){.grid,.lower{grid-template-columns:1fr}.hero{padding-top:48px}.codewrap{min-height:350px}}@media(max-width:520px){.wrap{padding:0 15px}.top .tag{font-size:11px}.hero p{font-size:15px}.form{flex-wrap:wrap}.form input{flex-basis:100%}.feature-list{grid-template-columns:1fr}.code{font-size:11px;padding-left:10px}}
+    :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f5f6fb;background:#101322;color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#363463 0,transparent 55%),#101322}.wrap{max-width:900px;margin:auto;padding:64px 22px}.eyebrow{color:#aaa2ff;text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:700}h1{font-size:clamp(32px,6vw,48px);margin:14px 0}p{color:#a8adc4;line-height:1.7}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:32px}.card{display:block;padding:24px;border:1px solid #2a3044;border-radius:16px;background:#191d2d;color:inherit;text-decoration:none;transition:transform .15s,border-color .15s}.card:hover{transform:translateY(-3px);border-color:#9388ff}.card h2{margin:0 0 10px;font-size:20px}.card p{margin:0;font-size:14px}.tag{display:inline-block;margin-top:18px;color:#c5bdff;font-size:13px}.note{margin-top:28px;padding:14px 16px;border:1px solid #343953;border-radius:12px;color:#a8adc4;font-size:13px}.note a{color:#c5bdff}footer{margin-top:32px;color:#727991;font-size:12px}
   </style>
 </head>
 <body>
-  <header class="top"><div class="wrap" style="display:flex;width:100%;align-items:center"><div class="brand"><b>●</b> EDGE LAB <span style="color:#71819b;font-weight:500">/ Worker Demo</span></div><div class="tag">HTML · CSS · JavaScript</div></div></header>
   <main class="wrap">
-    <section class="hero"><div class="eyebrow">CODE WALKTHROUGH · 01</div><h1>边缘代理 Worker</h1><p>一个轻量的请求转发示例：Worker 接收浏览器请求，将路径和查询参数转发到目标 API，并在响应中添加跨域相关响应头。</p><div class="pills"><span class="pill">Cloudflare Workers 风格</span><span class="pill">Request / Response API</span><span class="pill">CORS headers</span></div></section>
-    <section class="grid">
-      <article class="card"><div class="cardhead"><i class="dot"></i><strong>代码浏览器</strong><span>README.md · 24 lines</span></div><div class="tabs"><button class="tab active" data-tab="source">源代码</button><button class="tab" data-tab="explain">代码说明</button></div><div class="codewrap" id="source"><button class="copy" id="copy">复制代码</button><pre class="code" id="code"></pre></div><div class="panelbody" id="explain" hidden><h2 class="section-title">请求处理流程</h2><div class="steps">
-        <div class="step"><div class="num">1</div><div><b>接收请求</b><p>fetch(request) 是 Worker 的入口，request 包含方法、URL、请求头和请求体。</p></div></div>
-        <div class="step"><div class="num">2</div><div><b>拼接目标地址</b><p>将目标 API 地址与原请求的路径、查询参数组合成新的 URL。</p></div></div>
-        <div class="step"><div class="num">3</div><div><b>转发并等待响应</b><p>构造新的 Request，再用 fetch() 向目标服务发起请求。</p></div></div>
-        <div class="step"><div class="num">4</div><div><b>添加响应头并返回</b><p>复制上游响应头，加入 CORS 相关字段，再返回状态码和响应体。</p></div></div>
-      </div><div class="note"><strong>部署前请检查：</strong>示例使用通配来源 <code>*</code>，不适合直接用于需要凭据或私有数据的生产场景。还应处理 OPTIONS 预检请求、目标地址配置与错误情况，并遵循上游 API 的认证和访问规则。</div></div></article>
-      <aside class="card"><div class="cardhead"><strong>运行逻辑</strong><span>请求 → 响应</span></div><div class="panelbody"><h2 class="section-title">转发路径示意</h2><div class="steps">
-        <div class="step"><div class="num">A</div><div><b>客户端请求</b><p>GET /v1/models?limit=10</p></div></div>
-        <div class="step"><div class="num">B</div><div><b>Worker 组合目标 URL</b><p>目标域名 + /v1/models?limit=10</p></div></div>
-        <div class="step"><div class="num">C</div><div><b>上游 API 响应</b><p>Worker 添加响应头后返回客户端</p></div></div>
-      </div><div class="note" style="border-color:#314a70;background:#17253b;color:#bdcce4"><strong style="color:#9fc4ff">本页为静态演示：</strong>下方“模拟请求”只生成本地示例结果，不会连接 README 中的 API，也不会发送网络请求。</div></div></aside>
+    <div class="eyebrow">Cashier UI prototypes</div>
+    <h1>收银台原型</h1>
+    <p>选择一个独立原型进行预览。所有版本均为界面演示，不创建真实订单或触发扣款。</p>
+    <section class="grid" aria-label="原型列表">
+      <a class="card" href="/prototypes/static/"><h2>静态 HTML</h2><p>无需安装依赖，直接在浏览器中预览。</p><span class="tag">打开静态原型 →</span></a>
+      <a class="card" href="/prototypes/vue/"><h2>Vue 3</h2><p>基于 Vue 3 与 Vite 构建的独立版本。</p><span class="tag">打开 Vue 原型 →</span></a>
+      <a class="card" href="/prototypes/react/"><h2>React</h2><p>基于 React 与 Vite 构建的独立版本。</p><span class="tag">打开 React 原型 →</span></a>
     </section>
-    <section class="lower">
-      <article class="card"><div class="cardhead"><strong>模拟请求</strong><span>本地模拟 · 无网络访问</span></div><div class="form"><select id="method" aria-label="请求方法"><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option></select><input id="path" value="/v1/models?limit=10" aria-label="请求路径"><button class="run" id="run">运行演示</button></div><p class="small">仅展示请求如何经过 Worker 的流程，不会向真实 API 发送数据。</p><pre class="output" id="output">点击“运行演示”查看模拟结果。</pre></article>
-      <article class="card"><div class="cardhead"><strong>示例包含</strong><span>快速概览</span></div><div class="feature-list"><div class="feature"><b><i>✓</i>转发请求</b>保留 HTTP 方法、请求头和请求体。</div><div class="feature"><b><i>✓</i>保留路径参数</b>组合 pathname 与 query string。</div><div class="feature"><b><i>✓</i>响应头处理</b>复制上游响应头并添加 CORS 字段。</div><div class="feature"><b><i>✓</i>可浏览源码</b>代码可复制，说明可切换查看。</div></div></article>
-    </section>
+    <div class="note">仅为前端 UI 原型，不接入真实支付。<a href="https://github.com/As0723/Ai/tree/feature/cashier-mvp/prototypes">查看仓库源码</a></div>
+    <footer>As0723/Ai · GitHub Pages</footer>
   </main>
-  <footer><div class="wrap">边缘代理 Worker · 代码讲解演示页 <span style="float:right">可直接通过静态托管浏览</span></div></footer>
-  <script>
-    const source = `export default {
-  async fetch(request) {
-    const TARGET_API = "https://yuzhideep.cn/v1"; // 修改这里
-    const url = new URL(request.url);
-    const targetUrl = new URL(TARGET_API + url.pathname + url.search);
-
-    const modifiedRequest = new Request(targetUrl, {
-      method: request.method,
-      headers: request.headers,
-      body: request.body,
-    });
-
-    const response = await fetch(modifiedRequest);
-    const modifiedHeaders = new Headers(response.headers);
-    modifiedHeaders.set("Access-Control-Allow-Origin", "*");
-    modifiedHeaders.set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
-    modifiedHeaders.set("Access-Control-Allow-Headers", "*");
-
-    return new Response(response.body, {
-      status: response.status,
-      headers: modifiedHeaders,
-    });
-  },
-};`;
-    document.getElementById('code').innerHTML = source.split('\n').map((line,i)=>'<span class="ln">'+String(i+1).padStart(2,' ')+'</span>'+escapeHtml(line)).join('\n');
-    function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-    document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===btn));const showSource=btn.dataset.tab==='source';document.getElementById('source').hidden=!showSource;document.getElementById('explain').hidden=showSource}));
-    document.getElementById('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(source);document.getElementById('copy').textContent='已复制'}catch{document.getElementById('copy').textContent='复制失败'}setTimeout(()=>document.getElementById('copy').textContent='复制代码',1600)});
-    document.getElementById('run').addEventListener('click',()=>{const method=document.getElementById('method').value;const path=document.getElementById('path').value.trim()||'/';const target='https://yuzhideep.cn/v1'+(path.startsWith('/')?path:'/'+path);document.getElementById('output').textContent=`[本地模拟，不会发起网络请求]\n1. 收到客户端请求：${method} ${path}\n2. 组合目标 URL：${target}\n3. 模拟转发请求并收到上游响应\n4. 添加 CORS 响应头\n5. 返回示例：HTTP 200 OK\n   Access-Control-Allow-Origin: *\n\n提示：这是演示输出，不代表真实 API 的响应。`});
-  </script>
 </body>
 </html>

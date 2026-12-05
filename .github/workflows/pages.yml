@@ -1,0 +1,51 @@
+name: Deploy cashier prototypes to GitHub Pages
+
+on:
+  push:
+    branches: [feature/cashier-mvp]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build Vue prototype
+        working-directory: prototypes/vue
+        run: npm install && npm run build
+      - name: Build React prototype
+        working-directory: prototypes/react
+        run: npm install && npm run build
+      - name: Assemble Pages site
+        run: |
+          mkdir -p _site/prototypes
+          cp -R prototypes/static _site/prototypes/static
+          cp -R prototypes/vue/dist _site/prototypes/vue
+          cp -R prototypes/react/dist _site/prototypes/react
+          cp index.html CNAME _site/
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
