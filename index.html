@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1020">
-  <title>边缘代理 Worker｜代码演示</title>
+  <title>支付宝 APP 支付｜Worker 接入演示</title>
   <style>
     :root{color-scheme:dark;--bg:#0b1020;--panel:#111a2e;--panel2:#0e1729;--line:#24314a;--text:#e8eefb;--muted:#9aabc5;--blue:#8bb5ff;--green:#70e1b0;--purple:#c2a5ff}
     *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#1d3462 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -18,58 +18,54 @@
   </style>
 </head>
 <body>
-  <header class="top"><div class="wrap" style="display:flex;width:100%;align-items:center"><div class="brand"><b>●</b> EDGE LAB <span style="color:#71819b;font-weight:500">/ Worker Demo</span></div><div class="tag">HTML · CSS · JavaScript</div></div></header>
+  <header class="top"><div class="wrap" style="display:flex;width:100%;align-items:center"><div class="brand"><b>●</b> EDGE LAB <span style="color:#71819b;font-weight:500">/ Alipay Demo</span></div><div class="tag">RSA2 · Worker API</div></div></header>
   <main class="wrap">
-    <section class="hero"><div class="eyebrow">CODE WALKTHROUGH · 01</div><h1>边缘代理 Worker</h1><p>一个轻量的请求转发示例：Worker 接收浏览器请求，将路径和查询参数转发到目标 API，并在响应中添加跨域相关响应头。</p><div class="pills"><span class="pill">Cloudflare Workers 风格</span><span class="pill">Request / Response API</span><span class="pill">CORS headers</span></div></section>
+    <section class="hero"><div class="eyebrow">ALIPAY APP PAY · 01</div><h1>支付宝 APP 支付接入</h1><p>Worker 端校验订单参数、生成业务内容并使用 RSA2 签名；浏览器只调用后端接口，不接触商户私钥。</p><div class="pills"><span class="pill">alipay.trade.app.pay</span><span class="pill">RSA2 签名</span><span class="pill">异步通知验签</span></div></section>
     <section class="grid">
-      <article class="card"><div class="cardhead"><i class="dot"></i><strong>代码浏览器</strong><span>README.md · 24 lines</span></div><div class="tabs"><button class="tab active" data-tab="source">源代码</button><button class="tab" data-tab="explain">代码说明</button></div><div class="codewrap" id="source"><button class="copy" id="copy">复制代码</button><pre class="code" id="code"></pre></div><div class="panelbody" id="explain" hidden><h2 class="section-title">请求处理流程</h2><div class="steps">
-        <div class="step"><div class="num">1</div><div><b>接收请求</b><p>fetch(request) 是 Worker 的入口，request 包含方法、URL、请求头和请求体。</p></div></div>
-        <div class="step"><div class="num">2</div><div><b>拼接目标地址</b><p>将目标 API 地址与原请求的路径、查询参数组合成新的 URL。</p></div></div>
-        <div class="step"><div class="num">3</div><div><b>转发并等待响应</b><p>构造新的 Request，再用 fetch() 向目标服务发起请求。</p></div></div>
-        <div class="step"><div class="num">4</div><div><b>添加响应头并返回</b><p>复制上游响应头，加入 CORS 相关字段，再返回状态码和响应体。</p></div></div>
-      </div><div class="note"><strong>部署前请检查：</strong>示例使用通配来源 <code>*</code>，不适合直接用于需要凭据或私有数据的生产场景。还应处理 OPTIONS 预检请求、目标地址配置与错误情况，并遵循上游 API 的认证和访问规则。</div></div></article>
-      <aside class="card"><div class="cardhead"><strong>运行逻辑</strong><span>请求 → 响应</span></div><div class="panelbody"><h2 class="section-title">转发路径示意</h2><div class="steps">
-        <div class="step"><div class="num">A</div><div><b>客户端请求</b><p>GET /v1/models?limit=10</p></div></div>
-        <div class="step"><div class="num">B</div><div><b>Worker 组合目标 URL</b><p>目标域名 + /v1/models?limit=10</p></div></div>
-        <div class="step"><div class="num">C</div><div><b>上游 API 响应</b><p>Worker 添加响应头后返回客户端</p></div></div>
-      </div><div class="note" style="border-color:#314a70;background:#17253b;color:#bdcce4"><strong style="color:#9fc4ff">本页为静态演示：</strong>下方“模拟请求”只生成本地示例结果，不会连接 README 中的 API，也不会发送网络请求。</div></div></aside>
+      <article class="card"><div class="cardhead"><i class="dot"></i><strong>代码浏览器</strong><span>worker.js</span></div><div class="tabs"><button class="tab active" data-tab="source">源代码</button><button class="tab" data-tab="explain">接入说明</button></div><div class="codewrap" id="source"><button class="copy" id="copy">复制代码</button><pre class="code" id="code"></pre></div><div class="panelbody" id="explain" hidden><h2 class="section-title">请求处理流程</h2><div class="steps">
+        <div class="step"><div class="num">1</div><div><b>校验业务参数</b><p>检查商户订单号、金额和订单标题。</p></div></div>
+        <div class="step"><div class="num">2</div><div><b>构造公共参数与 biz_content</b><p>设置 app_id、method、charset、sign_type、timestamp 和版本。</p></div></div>
+        <div class="step"><div class="num">3</div><div><b>生成 RSA2 签名</b><p>按参数名排序拼接待签名串，再进行 SHA256 签名。</p></div></div>
+        <div class="step"><div class="num">4</div><div><b>返回 orderStr</b><p>APP 使用返回字符串唤起支付宝并完成支付。</p></div></div>
+      </div><div class="note"><strong>部署前请配置密钥：</strong>使用 <code>ALIPAY_APP_ID</code>、<code>ALIPAY_PRIVATE_KEY</code>、<code>ALIPAY_PUBLIC_KEY</code> 和可选的 <code>ALIPAY_NOTIFY_URL</code>；不要把私钥放进前端或提交到仓库。</div></div></article>
+      <aside class="card"><div class="cardhead"><strong>运行逻辑</strong><span>创建订单 → 支付</span></div><div class="panelbody"><h2 class="section-title">APP 支付流程</h2><div class="steps">
+        <div class="step"><div class="num">A</div><div><b>创建订单参数</b><p>商户后端生成唯一订单号和金额。</p></div></div>
+        <div class="step"><div class="num">B</div><div><b>返回 orderStr</b><p>接口返回可信签名字符串。</p></div></div>
+        <div class="step"><div class="num">C</div><div><b>唤起支付宝 SDK</b><p>APP 将 orderStr 交给快捷支付 SDK。</p></div></div>
+      </div><div class="note" style="border-color:#314a70;background:#17253b;color:#bdcce4"><strong style="color:#9fc4ff">支付状态以通知和查询为准：</strong>不能仅依赖客户端支付回调判断成功。</div></div></aside>
     </section>
     <section class="lower">
-      <article class="card"><div class="cardhead"><strong>模拟请求</strong><span>本地模拟 · 无网络访问</span></div><div class="form"><select id="method" aria-label="请求方法"><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option></select><input id="path" value="/v1/models?limit=10" aria-label="请求路径"><button class="run" id="run">运行演示</button></div><p class="small">仅展示请求如何经过 Worker 的流程，不会向真实 API 发送数据。</p><pre class="output" id="output">点击“运行演示”查看模拟结果。</pre></article>
+      <article class="card"><div class="cardhead"><strong>创建订单</strong><span>POST /api/alipay/app-pay</span></div><div class="form"><input id="orderNo" value="ORDER_202612190001" aria-label="商户订单号"><input id="amount" value="9.00" aria-label="订单金额"><button class="run" id="run">生成 orderStr</button></div><p class="small">调用当前部署的 Worker 接口；未配置密钥时会返回配置错误。</p><pre class="output" id="output">点击“生成 orderStr”查看接口响应。</pre></article>
       <article class="card"><div class="cardhead"><strong>示例包含</strong><span>快速概览</span></div><div class="feature-list"><div class="feature"><b><i>✓</i>转发请求</b>保留 HTTP 方法、请求头和请求体。</div><div class="feature"><b><i>✓</i>保留路径参数</b>组合 pathname 与 query string。</div><div class="feature"><b><i>✓</i>响应头处理</b>复制上游响应头并添加 CORS 字段。</div><div class="feature"><b><i>✓</i>可浏览源码</b>代码可复制，说明可切换查看。</div></div></article>
     </section>
   </main>
   <footer><div class="wrap">边缘代理 Worker · 代码讲解演示页 <span style="float:right">可直接通过静态托管浏览</span></div></footer>
   <script>
-    const source = `export default {
-  async fetch(request) {
-    const TARGET_API = "https://yuzhideep.cn/v1"; // 修改这里
-    const url = new URL(request.url);
-    const targetUrl = new URL(TARGET_API + url.pathname + url.search);
-
-    const modifiedRequest = new Request(targetUrl, {
-      method: request.method,
-      headers: request.headers,
-      body: request.body,
+    let source = `// Worker 实现位于 worker.js\n// 部署后可 POST /api/alipay/app-pay`;
+    fetch('worker.js').then(r => r.ok ? r.text() : source).then(text => {
+      source = text;
+      document.getElementById('code').innerHTML = source.split('\n').map((line,i)=>'<span class="ln">'+String(i+1).padStart(2,' ')+'</span>'+escapeHtml(line)).join('\n');
     });
-
-    const response = await fetch(modifiedRequest);
-    const modifiedHeaders = new Headers(response.headers);
-    modifiedHeaders.set("Access-Control-Allow-Origin", "*");
-    modifiedHeaders.set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
-    modifiedHeaders.set("Access-Control-Allow-Headers", "*");
-
-    return new Response(response.body, {
-      status: response.status,
-      headers: modifiedHeaders,
-    });
-  },
-};`;
-    document.getElementById('code').innerHTML = source.split('\n').map((line,i)=>'<span class="ln">'+String(i+1).padStart(2,' ')+'</span>'+escapeHtml(line)).join('\n');
     function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
     document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===btn));const showSource=btn.dataset.tab==='source';document.getElementById('source').hidden=!showSource;document.getElementById('explain').hidden=showSource}));
     document.getElementById('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(source);document.getElementById('copy').textContent='已复制'}catch{document.getElementById('copy').textContent='复制失败'}setTimeout(()=>document.getElementById('copy').textContent='复制代码',1600)});
-    document.getElementById('run').addEventListener('click',()=>{const method=document.getElementById('method').value;const path=document.getElementById('path').value.trim()||'/';const target='https://yuzhideep.cn/v1'+(path.startsWith('/')?path:'/'+path);document.getElementById('output').textContent=`[本地模拟，不会发起网络请求]\n1. 收到客户端请求：${method} ${path}\n2. 组合目标 URL：${target}\n3. 模拟转发请求并收到上游响应\n4. 添加 CORS 响应头\n5. 返回示例：HTTP 200 OK\n   Access-Control-Allow-Origin: *\n\n提示：这是演示输出，不代表真实 API 的响应。`});
+    document.getElementById('run').addEventListener('click',async()=>{
+      const out_trade_no=document.getElementById('orderNo').value.trim();
+      const total_amount=document.getElementById('amount').value.trim();
+      const output=document.getElementById('output');
+      output.textContent='正在调用接口...';
+      try {
+        const response=await fetch('/api/alipay/app-pay',{
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({out_trade_no,total_amount,subject:'支付宝APP支付测试订单'})
+        });
+        const data=await response.text();
+        output.textContent=`HTTP ${response.status}\n${data}`;
+      } catch(error) {
+        output.textContent=`请求失败：${error.message}`;
+      }
+    });
   </script>
 </body>
 </html>
